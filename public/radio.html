@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <title>Safar Radio</title>
+  <link rel="icon" href="data:,">
+  <style>
+    * { box-sizing:border-box }
+    body { background:#0e1521; margin:0; display:grid; place-items:center; min-height:100svh; color:#fff4dd; font:14px "Segoe UI",sans-serif }
+    main { width:min(94vw,900px); margin:18px auto }
+    header { color:#f4bb74; text-transform:uppercase; font-weight:600; letter-spacing:.18em; font-size:12px }
+    h1 { font:normal clamp(24px,4vw,38px) Georgia,serif; margin:10px 0 18px }
+    #screen { width:100%; aspect-ratio:16/9; min-height:200px; background:#060911 }
+    iframe { border:0; display:block }
+    footer { display:flex; gap:12px; align-items:center; justify-content:space-between; margin-top:12px }
+    p { color:#dedcd4; line-height:1.5 }
+    button { background:#fff4dd; color:#171e29; border:0; padding:12px 18px; border-radius:24px; cursor:pointer; white-space:nowrap }
+    @media (max-height:500px) { main { width:min(95vw,90vh * 1.78); margin:6px auto } h1, header { display:none } #screen { max-height:75vh } footer { margin-top:4px } }
+  </style>
+</head>
+<body>
+  <main>
+    <header id="station">Safar Radio</header>
+    <h1 id="title">Connecting…</h1>
+    <div id="screen"><div id="mount"></div></div>
+    <footer>
+      <p id="message">Keep this tab open. The radio controls are also available on the train.</p>
+      <button id="back">Back to train</button>
+    </footer>
+  </main>
+  <script>
+    const train = window.opener;
+    const report = type => train?.postMessage(type, location.origin);
+    document.getElementById('back').onclick = () => {
+      if (train && !train.closed) train.focus();
+      else location.replace('./');
+    };
+    if (!train || train.closed) location.replace('./');
+    else {
+      window.onYouTubeIframeAPIReady = () => report('safar:ready');
+      window.addEventListener('pagehide', () => report('safar:closed'));
+      const script = document.createElement('script');
+      script.src = 'https://www.youtube.com/iframe_api';
+      script.onerror = () => report('safar:error');
+      document.head.append(script);
+    }
+  </script>
+</body>
+</html>
