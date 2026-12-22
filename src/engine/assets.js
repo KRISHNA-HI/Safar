@@ -3,20 +3,20 @@
 // for crisp, halo-free watercolor PNGs at 60fps on desktop and mobile.
 
 export const SCENERY_MANIFEST = [
-  { id: 'scenery_1',  src: '/assets/scenery_1.png',  type: 'rural',   water: false, wideRiver: false, noForegroundBushes: false, label: 'Village huts & banyan' },
-  { id: 'scenery_2',  src: '/assets/scenery_2.png',  type: 'river',   water: true,  wideRiver: false, noForegroundBushes: true,  label: 'Riverbank, stone arch bridge & temple' },
-  { id: 'scenery_3',  src: '/assets/scenery_3.png',  type: 'town',    water: false, wideRiver: false, noForegroundBushes: false, label: 'Phatak crossing & chai stall' },
-  { id: 'scenery_4',  src: '/assets/scenery_4.png',  type: 'rural',   water: false, wideRiver: false, noForegroundBushes: false, label: 'Sugarcane fields & bhatta kiln' },
-  { id: 'scenery_5',  src: '/assets/scenery_5.png',  type: 'hills',   water: true,  wideRiver: false, noForegroundBushes: false, label: 'Distant hills, winding river & terraced fields' },
-  { id: 'scenery_6',  src: '/assets/scenery_6.png',  type: 'station', water: false, wideRiver: false, noForegroundBushes: true,  label: 'Rampur Halt station & banyan' },
-  { id: 'scenery_7',  src: '/assets/scenery_7.png',  type: 'river',   water: true,  wideRiver: false, noForegroundBushes: true,  label: 'Lotus pond with egrets & wooden jetty' },
-  { id: 'scenery_8',  src: '/assets/scenery_8.png',  type: 'rural',   water: false, wideRiver: false, noForegroundBushes: false, label: 'Yellow mustard fields & brick well' },
-  { id: 'scenery_9',  src: '/assets/scenery_9.png',  type: 'town',    water: false, wideRiver: false, noForegroundBushes: false, label: 'Rural town bazaar & crossing' },
-  { id: 'scenery_10', src: '/assets/scenery_10.png', type: 'river',   water: true,  wideRiver: false, noForegroundBushes: true,  label: 'Multi-arch stone bridge & temple ghat' },
-  { id: 'scenery_11', src: '/assets/scenery_11.png', type: 'river',   water: true,  wideRiver: false, noForegroundBushes: true,  label: 'Irrigation canal & bathing buffaloes' },
-  { id: 'scenery_12', src: '/assets/scenery_12.png', type: 'hills',   water: false, wideRiver: false, noForegroundBushes: false, label: 'Distant mountains behind bhatta kiln' },
-  { id: 'scenery_13', src: '/assets/scenery_13.png', type: 'river',   water: true,  wideRiver: false, noForegroundBushes: true,  label: 'Steel truss railway bridge over river' },
-  { id: 'scenery_14', src: '/assets/scenery_14.png', type: 'river',   water: true,  wideRiver: true,  noForegroundBushes: true,  label: 'Wide open river toward horizon' }
+  { id: 'scenery_1',  src: './assets/scenery_1.png',  type: 'rural',   water: false, wideRiver: false, noForegroundBushes: false, label: 'Village huts & banyan' },
+  { id: 'scenery_2',  src: './assets/scenery_2.png',  type: 'river',   water: true,  wideRiver: false, noForegroundBushes: true,  label: 'Riverbank, stone arch bridge & temple' },
+  { id: 'scenery_3',  src: './assets/scenery_3.png',  type: 'town',    water: false, wideRiver: false, noForegroundBushes: false, label: 'Phatak crossing & chai stall' },
+  { id: 'scenery_4',  src: './assets/scenery_4.png',  type: 'rural',   water: false, wideRiver: false, noForegroundBushes: false, label: 'Sugarcane fields & bhatta kiln' },
+  { id: 'scenery_5',  src: './assets/scenery_5.png',  type: 'hills',   water: true,  wideRiver: false, noForegroundBushes: false, label: 'Distant hills, winding river & terraced fields' },
+  { id: 'scenery_6',  src: './assets/scenery_6.png',  type: 'station', water: false, wideRiver: false, noForegroundBushes: true,  label: 'Rampur Halt station & banyan' },
+  { id: 'scenery_7',  src: './assets/scenery_7.png',  type: 'river',   water: true,  wideRiver: false, noForegroundBushes: true,  label: 'Lotus pond with egrets & wooden jetty' },
+  { id: 'scenery_8',  src: './assets/scenery_8.png',  type: 'rural',   water: false, wideRiver: false, noForegroundBushes: false, label: 'Yellow mustard fields & brick well' },
+  { id: 'scenery_9',  src: './assets/scenery_9.png',  type: 'town',    water: false, wideRiver: false, noForegroundBushes: false, label: 'Rural town bazaar & crossing' },
+  { id: 'scenery_10', src: './assets/scenery_10.png', type: 'river',   water: true,  wideRiver: false, noForegroundBushes: true,  label: 'Multi-arch stone bridge & temple ghat' },
+  { id: 'scenery_11', src: './assets/scenery_11.png', type: 'river',   water: true,  wideRiver: false, noForegroundBushes: true,  label: 'Irrigation canal & bathing buffaloes' },
+  { id: 'scenery_12', src: './assets/scenery_12.png', type: 'hills',   water: false, wideRiver: false, noForegroundBushes: false, label: 'Distant mountains behind bhatta kiln' },
+  { id: 'scenery_13', src: './assets/scenery_13.png', type: 'river',   water: true,  wideRiver: false, noForegroundBushes: true,  label: 'Steel truss railway bridge over river' },
+  { id: 'scenery_14', src: './assets/scenery_14.png', type: 'river',   water: true,  wideRiver: true,  noForegroundBushes: true,  label: 'Wide open river toward horizon' }
 ];
 
 function loadImage(src) {
@@ -85,10 +85,10 @@ function processAlphaCanvas(img, maxWidth, cropTopFrac = 0, cropBotFrac = 1, kno
 }
 
 export const CLOUD_MANIFEST = {
-  high:   '/assets/clouds_high.png',
-  mid:    '/assets/clouds_mid.png',
-  strato: '/assets/clouds_strato.png',
-  low:    '/assets/clouds_low.png'
+  high:   './assets/clouds_high.png',
+  mid:    './assets/clouds_mid.png',
+  strato: './assets/clouds_strato.png',
+  low:    './assets/clouds_low.png'
 };
 
 // Prepare watercolor cloud strip: preserves delicate semi-transparent washes while gently
@@ -157,7 +157,7 @@ export function createAssetStore() {
     ready: false
   };
 
-  const foliageReady = loadImage('/assets/trackside.png').then(image => { store.foliage = image; });
+  const foliageReady = loadImage('./assets/trackside.png').then(image => { store.foliage = image; });
 
   async function loadAll() {
     // 1. Load core cabin chrome, 4 cloud layers + first 3 sceneries eagerly for instant first frame
@@ -171,9 +171,9 @@ export function createAssetStore() {
       cLow,
       ...initialRaw
     ] = await Promise.all([
-      loadImage('/assets/coach_frame.png'),
-      loadImage('/assets/shutter.png'),
-      loadImage('/assets/prop_bag_phone.png'),
+      loadImage('./assets/coach_frame.png'),
+      loadImage('./assets/shutter.png'),
+      loadImage('./assets/prop_bag_phone.png'),
       loadImage(CLOUD_MANIFEST.high),
       loadImage(CLOUD_MANIFEST.mid),
       loadImage(CLOUD_MANIFEST.strato),
