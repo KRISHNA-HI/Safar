@@ -1,6 +1,6 @@
 // Probabilistic dynamic weather engine driven strictly by 24-hour simulation clock delta (simHoursDelta).
 // Uses a 4-state weighted Markov chain with randomized hold durations (2.2 - 6.5 sim-hours),
-// smooth cubic smoothstep fade-in/fade-out envelopes (1.0 - 1.8 sim-hours), strictly max 2 active layers,
+// smooth cubic smoothstep fade-in/fade-out envelopes (1.0 - 1.8 sim-hours), up to two banks per weather state,
 // and non-repeating wide horizontal gap spacing between passing cloud banks.
 
 const STATES = ['CLEAR', 'WISPY', 'PARTLY_CLOUDY', 'CLOUDY_SPELL'];
@@ -23,15 +23,12 @@ const INITIAL_WEIGHTS = {
 
 const LAYER_KEYS = ['high', 'mid', 'strato', 'low'];
 
-// Layer drift speeds in normalized window-widths per simulation hour
-// (Wait: also keep gentle visual motion on pause? Prompt specifies ALL weather timers strictly
-//  driven from simHoursDelta so behavior is identical in 15m/2m modes and freezes cleanly on Pause!)
-// Horizontal strip scroll speeds expressed in fraction of window width per sim-hour:
+// Keep the painted crowns below the raised shutter and bases above the horizon.
 const LAYER_CONFIG = {
-  high:   { yFrac: -0.02, hFrac: 0.44, speedPerSimHour: 0.58, baseAlphaScale: 0.92 },
-  mid:    { yFrac:  0.07, hFrac: 0.48, speedPerSimHour: 0.92, baseAlphaScale: 1.0  },
-  strato: { yFrac:  0.17, hFrac: 0.46, speedPerSimHour: 1.18, baseAlphaScale: 0.96 },
-  low:    { yFrac:  0.29, hFrac: 0.44, speedPerSimHour: 1.42, baseAlphaScale: 0.94 }
+  high:   { yFrac: .13, hFrac: .38, speedPerSimHour: .58, baseAlphaScale: .92 },
+  mid:    { yFrac: .14, hFrac: .40, speedPerSimHour: .92, baseAlphaScale: 1 },
+  strato: { yFrac: .19, hFrac: .42, speedPerSimHour: 1.18, baseAlphaScale: .96 },
+  low:    { yFrac: .24, hFrac: .41, speedPerSimHour: 1.42, baseAlphaScale: .94 }
 };
 
 function clamp(v, min, max) {
@@ -78,10 +75,7 @@ export function createWeatherEngine(initialHour = 2.0) {
       targetOpacity: 0,
       fadeElapsed: 1,
       fadeDuration: 1.4,
-      // Horizontal normalized cloud bank center/left offset (unit = window width)
-      // Bank draws at width ~1.35..1.65; bankX scrolls right-to-left (decreasing)
-      bankX: randRange(-0.15, 1.35),
-      nextGap: randRange(0.42, 1.25),
+      bankX: randRange(-.08, .26),
       driftJitter: randRange(0.88, 1.12),
       flipX: Math.random() > 0.5
     };
@@ -177,10 +171,9 @@ export function createWeatherEngine(initialHour = 2.0) {
       // Advance single cloud bank smoothly across sky (leaves wide clear sky gaps between banks!)
       const cfg = LAYER_CONFIG[key];
       l.bankX -= simHoursDelta * cfg.speedPerSimHour * l.driftJitter;
-      // Cloud bank normalized width is ~1.45; once completely past left edge, schedule generous random gap
-      if (l.bankX < -1.6) {
-        l.nextGap = randRange(0.45, 1.35);
-        l.bankX = 1.0 + l.nextGap;
+      // Painted banks are under one aperture wide at their native aspect.
+      if (l.bankX < -1.02) {
+        l.bankX = 1 + randRange(.15, .65);
         l.driftJitter = randRange(0.86, 1.14);
         l.flipX = Math.random() > 0.5;
       }
@@ -188,7 +181,7 @@ export function createWeatherEngine(initialHour = 2.0) {
   }
 
   function getLayers() {
-    // Strictly cap active rendered layers to MAX 2 simultaneously (even mid-crossfade)
+    // Keep outgoing banks in altitude order until their fade has finished.
     const all = LAYER_KEYS.map((key) => {
       const l = layers[key];
       const cfg = LAYER_CONFIG[key];
@@ -202,14 +195,7 @@ export function createWeatherEngine(initialHour = 2.0) {
       };
     });
 
-    const activeSorted = all
-      .filter((l) => l.opacity > 0.005)
-      .sort((a, b) => b.opacity - a.opacity)
-      .slice(0, 2);
-
-    // Draw back-to-front by natural altitude order (high -> mid -> strato -> low)
-    activeSorted.sort((a, b) => LAYER_KEYS.indexOf(a.key) - LAYER_KEYS.indexOf(b.key));
-    return activeSorted;
+    return all.filter(l => l.opacity > .005);
   }
 
   return {

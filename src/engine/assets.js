@@ -1,22 +1,20 @@
-// Asset preloader with SCENERY_MANIFEST (scenery_1 through scenery_14),
-// progressive non-blocking decode, and smooth anti-aliased near-white edge knockout
-// for crisp, halo-free watercolor PNGs at 60fps on desktop and mobile.
+import { LAP } from './route.js';
 
 export const SCENERY_MANIFEST = [
-  { id: 'scenery_1',  src: './assets/scenery_1.png',  type: 'rural',   water: false, wideRiver: false, noForegroundBushes: false, label: 'Village huts & banyan' },
-  { id: 'scenery_2',  src: './assets/scenery_2.png',  type: 'river',   water: true,  wideRiver: false, noForegroundBushes: true,  label: 'Riverbank, stone arch bridge & temple' },
-  { id: 'scenery_3',  src: './assets/scenery_3.png',  type: 'town',    water: false, wideRiver: false, noForegroundBushes: false, label: 'Phatak crossing & chai stall' },
-  { id: 'scenery_4',  src: './assets/scenery_4.png',  type: 'rural',   water: false, wideRiver: false, noForegroundBushes: false, label: 'Sugarcane fields & bhatta kiln' },
-  { id: 'scenery_5',  src: './assets/scenery_5.png',  type: 'hills',   water: true,  wideRiver: false, noForegroundBushes: false, label: 'Distant hills, winding river & terraced fields' },
-  { id: 'scenery_6',  src: './assets/scenery_6.png',  type: 'station', water: false, wideRiver: false, noForegroundBushes: true,  label: 'Rampur Halt station & banyan' },
-  { id: 'scenery_7',  src: './assets/scenery_7.png',  type: 'river',   water: true,  wideRiver: false, noForegroundBushes: true,  label: 'Lotus pond with egrets & wooden jetty' },
-  { id: 'scenery_8',  src: './assets/scenery_8.png',  type: 'rural',   water: false, wideRiver: false, noForegroundBushes: false, label: 'Yellow mustard fields & brick well' },
-  { id: 'scenery_9',  src: './assets/scenery_9.png',  type: 'town',    water: false, wideRiver: false, noForegroundBushes: false, label: 'Rural town bazaar & crossing' },
-  { id: 'scenery_10', src: './assets/scenery_10.png', type: 'river',   water: true,  wideRiver: false, noForegroundBushes: true,  label: 'Multi-arch stone bridge & temple ghat' },
-  { id: 'scenery_11', src: './assets/scenery_11.png', type: 'river',   water: true,  wideRiver: false, noForegroundBushes: true,  label: 'Irrigation canal & bathing buffaloes' },
-  { id: 'scenery_12', src: './assets/scenery_12.png', type: 'hills',   water: false, wideRiver: false, noForegroundBushes: false, label: 'Distant mountains behind bhatta kiln' },
-  { id: 'scenery_13', src: './assets/scenery_13.png', type: 'river',   water: true,  wideRiver: false, noForegroundBushes: true,  label: 'Steel truss railway bridge over river' },
-  { id: 'scenery_14', src: './assets/scenery_14.png', type: 'river',   water: true,  wideRiver: true,  noForegroundBushes: true,  label: 'Wide open river toward horizon' }
+  { id: 'scenery_1',  src: './panorama/view-1.webp',  type: 'rural',   water: false, wideRiver: false, noForegroundBushes: false, label: 'Village huts & banyan' },
+  { id: 'scenery_2',  src: './panorama/view-2.webp',  type: 'river',   water: true,  wideRiver: false, noForegroundBushes: true,  label: 'Riverbank, stone arch bridge & temple' },
+  { id: 'scenery_3',  src: './panorama/view-3.webp',  type: 'town',    water: false, wideRiver: false, noForegroundBushes: false, label: 'Phatak crossing & chai stall' },
+  { id: 'scenery_4',  src: './panorama/view-4.webp',  type: 'rural',   water: false, wideRiver: false, noForegroundBushes: false, label: 'Sugarcane fields & bhatta kiln' },
+  { id: 'scenery_5',  src: './panorama/view-5.webp',  type: 'hills',   water: true,  wideRiver: false, noForegroundBushes: false, label: 'Distant hills, winding river & terraced fields' },
+  { id: 'scenery_6',  src: './panorama/view-6.webp',  type: 'station', water: false, wideRiver: false, noForegroundBushes: true,  label: 'Rampur Halt station & banyan' },
+  { id: 'scenery_7',  src: './panorama/view-7.webp',  type: 'river',   water: true,  wideRiver: false, noForegroundBushes: true,  label: 'Lotus pond with egrets & wooden jetty' },
+  { id: 'scenery_8',  src: './panorama/view-8.webp',  type: 'rural',   water: false, wideRiver: false, noForegroundBushes: false, label: 'Yellow mustard fields & brick well' },
+  { id: 'scenery_9',  src: './panorama/view-9.webp',  type: 'town',    water: false, wideRiver: false, noForegroundBushes: false, label: 'Rural town bazaar & crossing' },
+  { id: 'scenery_10', src: './panorama/view-10.webp', type: 'river',   water: true,  wideRiver: false, noForegroundBushes: true,  label: 'Multi-arch stone bridge & temple ghat' },
+  { id: 'scenery_11', src: './panorama/view-11.webp', type: 'river',   water: true,  wideRiver: false, noForegroundBushes: true,  label: 'Irrigation canal & bathing buffaloes' },
+  { id: 'scenery_12', src: './panorama/view-12.webp', type: 'hills',   water: false, wideRiver: false, noForegroundBushes: false, label: 'Distant mountains behind bhatta kiln' },
+  { id: 'scenery_13', src: './panorama/view-13.webp', type: 'river',   water: true,  wideRiver: false, noForegroundBushes: true,  label: 'Steel truss railway bridge over river' },
+  { id: 'scenery_14', src: './panorama/view-14.webp', type: 'river',   water: true,  wideRiver: true,  noForegroundBushes: true,  label: 'Wide open river toward horizon' }
 ];
 
 function loadImage(src) {
@@ -27,10 +25,6 @@ function loadImage(src) {
     img.onerror = () => resolve(null);
     img.src = src;
   });
-}
-
-function yieldFrame() {
-  return new Promise((resolve) => setTimeout(resolve, 0));
 }
 
 // Clean stray near-white sky fringes/halos and scale large illustrations to crisp GPU-friendly canvases
@@ -85,49 +79,20 @@ function processAlphaCanvas(img, maxWidth, cropTopFrac = 0, cropBotFrac = 1, kno
 }
 
 export const CLOUD_MANIFEST = {
-  high:   './assets/clouds_high.png',
-  mid:    './assets/clouds_mid.png',
-  strato: './assets/clouds_strato.png',
-  low:    './assets/clouds_low.png'
+  high:   './panorama/clouds-high.webp',
+  mid:    './panorama/clouds-mid.webp',
+  strato: './panorama/clouds-strato.webp',
+  low:    './panorama/clouds-low.webp'
 };
 
-// Prepare watercolor cloud strip: preserves delicate semi-transparent washes while gently
-// clearing opaque pure-white backgrounds if present, plus soft horizontal edge feathering
-// so cloud banks drift & wrap endlessly with zero hard vertical cut lines.
-function processCloudCanvas(img, maxWidth = 1280) {
-  if (!img || img.naturalWidth === 0) return null;
-  const sw = img.naturalWidth;
-  const sh = img.naturalHeight;
-  const scale = Math.min(1, maxWidth / sw);
-  const dw = Math.max(1, Math.round(sw * scale));
-  const dh = Math.max(1, Math.round(sh * scale));
-
+// Keep the translucent washes of the WebP artwork intact.
+function processCloudCanvas(img) {
+  if (!img || !img.naturalWidth) return null;
   const c = document.createElement('canvas');
-  c.width = dw;
-  c.height = dh;
-  const ctx = c.getContext('2d', { willReadFrequently: true });
-  ctx.drawImage(img, 0, 0, dw, dh);
-
-  // Check corner pixel: if opaque white, run gentle soft-alpha white knockout
-  const tl = ctx.getImageData(2, 2, 1, 1).data;
-  if (tl[3] > 200 && tl[0] > 235 && tl[1] > 235 && tl[2] > 235) {
-    const imgData = ctx.getImageData(0, 0, dw, dh);
-    const d = imgData.data;
-    for (let i = 0; i < d.length; i += 4) {
-      const r = d[i];
-      const g = d[i + 1];
-      const b = d[i + 2];
-      const lum = r * 0.299 + g * 0.587 + b * 0.114;
-      const chroma = Math.max(r, g, b) - Math.min(r, g, b);
-      if (lum > 246 && chroma < 14) {
-        d[i + 3] = 0;
-      } else if (lum > 218 && chroma < 22) {
-        const t = (246 - lum) / 28;
-        d[i + 3] = Math.round(d[i + 3] * Math.max(0, Math.min(1, t)));
-      }
-    }
-    ctx.putImageData(imgData, 0, 0);
-  }
+  const dw = c.width = img.naturalWidth;
+  const dh = c.height = img.naturalHeight;
+  const ctx = c.getContext('2d');
+  ctx.drawImage(img, 0, 0);
 
   // Soft horizontal edge feathering (9% left & right) so repeating cloud layers never pop
   ctx.globalCompositeOperation = 'destination-in';
@@ -160,52 +125,32 @@ export function createAssetStore() {
   const foliageReady = loadImage('./assets/trackside.png').then(image => { store.foliage = image; });
 
   async function loadAll() {
-    // 1. Load core cabin chrome, 4 cloud layers + first 3 sceneries eagerly for instant first frame
-    const [
-      coachFrame,
-      shutter,
-      bagRaw,
-      cHigh,
-      cMid,
-      cStrato,
-      cLow,
-      ...initialRaw
-    ] = await Promise.all([
+    // Decode in travel order. The first two pages cover the opening window
+    // and the first boundary even if the rest of the lap downloads slowly.
+    async function loadPage(idx) {
+      const src = SCENERY_MANIFEST[idx].src;
+      const image = await loadImage(src) || await loadImage(src);
+      store.sceneries[idx] = image;
+      if (image) store.loadedCount++;
+    }
+    const [coachFrame, shutter, bagRaw, ...clouds] = await Promise.all([
       loadImage('./assets/coach_frame.png'),
       loadImage('./assets/shutter.png'),
       loadImage('./assets/prop_bag_phone.png'),
-      loadImage(CLOUD_MANIFEST.high),
-      loadImage(CLOUD_MANIFEST.mid),
-      loadImage(CLOUD_MANIFEST.strato),
-      loadImage(CLOUD_MANIFEST.low),
-      ...SCENERY_MANIFEST.slice(0, 3).map((item) => loadImage(item.src))
+      ...Object.values(CLOUD_MANIFEST).map(loadImage),
+      ...LAP.slice(0,2).map(loadPage)
     ]);
-
     store.coachFrame = coachFrame;
     store.shutter = shutter;
-    store.bagPhone = processAlphaCanvas(bagRaw, 900, 0, 1, true);
-    store.clouds.high = processCloudCanvas(cHigh, 1280);
-    store.clouds.mid = processCloudCanvas(cMid, 1280);
-    store.clouds.strato = processCloudCanvas(cStrato, 1280);
-    store.clouds.low = processCloudCanvas(cLow, 1280);
-
-    // Keep full coordinates for the measured horizons and bridge approach masks.
-    for (let i = 0; i < initialRaw.length; i++) {
-      store.sceneries[i] = processAlphaCanvas(initialRaw[i], 1600, 0, 1.0, true);
-      if (store.sceneries[i]) store.loadedCount++;
-    }
-    store.ready = true;
-
-    // 2. Load & halo-clean remaining 11 scenery strips progressively without stalling 60fps rendering
-    const restPromises = SCENERY_MANIFEST.slice(3).map(async (item, offset) => {
-      const idx = 3 + offset;
-      const raw = await loadImage(item.src);
-      await yieldFrame();
-      store.sceneries[idx] = processAlphaCanvas(raw, 1600, 0, 1.0, true);
-      if (store.sceneries[idx]) store.loadedCount++;
+    store.bagPhone = processAlphaCanvas(bagRaw, 900);
+    Object.keys(CLOUD_MANIFEST).forEach((key,i) => {
+      store.clouds[key] = processCloudCanvas(clouds[i]);
     });
-
-    await Promise.all([...restPromises, foliageReady]);
+    store.ready = true;
+    for (let n=2; n<LAP.length; n+=2) {
+      await Promise.all(LAP.slice(n,n+2).map(loadPage));
+    }
+    await foliageReady;
     store.complete = true;
     return store;
   }

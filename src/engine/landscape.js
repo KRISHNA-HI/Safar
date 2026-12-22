@@ -1,4 +1,4 @@
-import { createRoute, terrain, prepareBridge } from './route.js';
+import { createRoute, terrain, PAGE, HEIGHT, OVERLAP, GROUND } from './route.js';
 
 function rgb(c, a = 1) {
   if (a >= 0.999) return `rgb(${c[0]},${c[1]},${c[2]})`;
@@ -37,16 +37,8 @@ function mulberry32(seed) {
   };
 }
 
-// Create a soft-feathered copy of a strip tinted directly from the 24-hour sky palette
-function makeFeatheredStrip(srcCanvas, targetW, targetH, palette, featherPx) {
-  const c = document.createElement('canvas');
-  c.width = targetW;
-  c.height = targetH;
-  const ctx = c.getContext('2d');
-
-  // Discard the paper-white margins before joining consecutive banks.
-  ctx.drawImage(srcCanvas, srcCanvas.width*.023,0,srcCanvas.width*.954,srcCanvas.height*.978,0,0,targetW,targetH);
-
+// Tint the whole camera field in one pass, including the wrap to the village.
+function tintPanorama(ctx, targetW, targetH, palette) {
   // Cohesive 24-hour atmospheric tint preserving crisp rich watercolor details in daylight
   ctx.globalCompositeOperation = 'source-atop';
   if (palette.landTintAlpha > 0.01) {
@@ -72,21 +64,7 @@ function makeFeatheredStrip(srcCanvas, targetW, targetH, palette, featherPx) {
     ctx.fillRect(0, 0, targetW, targetH);
   }
 
-  // Soft horizontal alpha feather mask for seamless crossfade overlaps
-  if (featherPx > 2) {
-    ctx.globalCompositeOperation = 'destination-in';
-    const maskGrad = ctx.createLinearGradient(0, 0, targetW, 0);
-    const f = Math.min(0.18, featherPx / targetW);
-    maskGrad.addColorStop(0.0, 'rgba(0,0,0,0)');
-    maskGrad.addColorStop(f, 'rgba(0,0,0,1)');
-    maskGrad.addColorStop(1 - f * .45, 'rgba(0,0,0,1)');
-    maskGrad.addColorStop(1.0, 'rgba(0,0,0,0)');
-    ctx.fillStyle = maskGrad;
-    ctx.fillRect(0, 0, targetW, targetH);
-  }
-
   ctx.globalCompositeOperation = 'source-over';
-  return c;
 }
 
 // Each encounter belongs to one stretch of track. Place it once in
@@ -188,20 +166,35 @@ export function createLandscapeEngine() {
 
   const route = createRoute();
   const renderVerge = createVerge();
-  const cache = new Map();
-  let bridge;
   let farFadeState = 1;
 
-  function getCachedStrip(idx, strips, palette) {
-    const bucket = Math.floor(palette.hour * 30);
-    const entry = cache.get(idx);
-    if (entry?.bucket === bucket) return entry.canvas;
-    let src = strips[idx];
-    if (terrain[idx].bridge) src = bridge ??= prepareBridge(src, strips[0]);
-    const canvas = makeFeatheredStrip(src, 1480, 650, palette, 130);
-    if (cache.size >= 4 && !entry) cache.delete(cache.keys().next().value);
-    cache.set(idx, { bucket, canvas });
-    return canvas;
+  // Assemble neighbouring pages on an integer pixel grid before applying
+  // fractional scrolling and carriage sway. Only one camera buffer is needed.
+  const camera = document.createElement('canvas');
+  const paint = camera.getContext('2d');
+  let lastKey = '';
+  function drawPanorama(ctx, rect, position, tiles, pages, scale, palette) {
+    const slot = Math.floor(position);
+    const current = tiles.find(t => t.slot === slot);
+    if (!current) return;
+    const next = tiles.find(t => t.slot === slot+1);
+    const view = rect.w / scale;
+    const width = PAGE + Math.ceil(view) + 1;
+    const key = [current.idx,next?.idx,width,Math.floor(palette.hour*30)].join('/');
+    if (key !== lastKey) {
+      if (camera.width !== width) {
+        camera.width = width;
+        camera.height = HEIGHT;
+      }
+      paint.clearRect(0,0,width,HEIGHT);
+      paint.drawImage(pages[current.idx],0,0);
+      if (next) paint.drawImage(pages[next.idx],PAGE,0);
+      tintPanorama(paint,width,HEIGHT,palette);
+      lastKey = key;
+    }
+    const bottom = rect.y + 1.018 * rect.h;
+    ctx.drawImage(camera,(position-slot)*PAGE,0,view,HEIGHT,
+      rect.x,bottom-HEIGHT*scale,rect.w,HEIGHT*scale);
   }
 
   function drawMistRibbon(ctx, rx, baseY, rw, amp, height, offset, color, alpha, freq) {
@@ -344,13 +337,14 @@ export function createLandscapeEngine() {
     // Travel in scene units, independent of viewport size and image decode order.
     const strips = assets.sceneries;
     const position = dist / 2360 + .18;
-    const stepW = rh * 2.52;
-    const tileW = stepW / .91;
+    const scale = (groundH + rh * .018) / GROUND;
+    const stepW = PAGE * scale;
+    const tileW = (PAGE + OVERLAP) * scale;
     const visible = [];
     let river = 0;
     const tiles = route(position, strips, assets.complete);
     for (const {slot, idx} of tiles) {
-      const x = rx + (slot - position) * stepW;
+      const x = rx + (slot - position) * stepW - OVERLAP * scale / 2;
       if (x + tileW < rx || x > rx + rw) continue;
       const meta = terrain[idx];
       const h = (groundH + rh * .018) / (1 - meta.horizon / .978);
@@ -406,12 +400,13 @@ export function createLandscapeEngine() {
       2.2
     );
 
+    drawPanorama(ctx,rect,position,tiles,strips,scale,palette);
+
     const dusk = hour < 12 ? 1 - smoothstep(4.75,5.25,hour) : smoothstep(18.58,19.33,hour);
     let nightLightSweep = 0;
     let nightLightPos = .5;
     for (const tile of visible) {
-      const { idx, x, y, w, h, meta } = tile;
-      ctx.drawImage(getCachedStrip(idx, strips, palette), x, y, w, h);
+      const { x, y, w, h, meta } = tile;
       if (meta.water) drawRiverShimmer(ctx, tile, palette, sun, motion.elapsed);
       if (dusk < .01) continue;
       for (const [u, v] of meta.lights || []) {

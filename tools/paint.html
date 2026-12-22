@@ -1,0 +1,38 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Safar panorama export</title>
+<p>Run in desktop Chrome or Edge. Select public/panorama to replace the generated web artwork.</p>
+<button>Export WebP files</button>
+<output></output>
+<script type="module">
+  import { paint, pageImage, cloudImage } from './paint.js';
+  import { LAP } from '../src/engine/route.js';
+  const status = document.querySelector('output');
+  const button = document.querySelector('button');
+  button.onclick = async () => {
+    button.disabled = true;
+    try {
+      const dir = await window.showDirectoryPicker({mode:'readwrite'});
+      async function write(name,data) {
+        if (!data.startsWith('data:image/webp')) throw new Error('WebP encoding failed');
+        const file = await dir.getFileHandle(name, {create:true});
+        const stream = await file.createWritable();
+        await stream.write(await (await fetch(data)).blob());
+        await stream.close();
+      }
+      status.value = 'Rendering panorama…';
+      const master = await paint();
+      for (let n=0;n<LAP.length;n++) {
+        await write('view-'+(LAP[n]+1)+'.webp',pageImage(master,n));
+      }
+      for (const key of ['high','mid','strato','low']) {
+        await write('clouds-'+key+'.webp',await cloudImage(key));
+      }
+      status.value = 'Finished';
+    } catch (err) {
+      status.value = err.message;
+    } finally {
+      button.disabled = false;
+    }
+  };
+</script>

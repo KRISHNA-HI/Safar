@@ -760,7 +760,7 @@ export function createSkyEngine() {
       }
     }
 
-    // 4. Active Probabilistic Watercolor Cloud Layers (max 2 active, wide gaps, occluding stars/moon/sun!)
+    // 4. Active Probabilistic Watercolor Cloud Layers
     let moonCoverRaw = 0;
     let sunCoverRaw = 0;
     const cloudAssets = assets && assets.clouds;
@@ -775,7 +775,7 @@ export function createSkyEngine() {
         const tinted = getTintedCloudLayer(ls.key, rawCanvas, palette);
         const alphaMap = getCloudAlphaMap(ls.key, rawCanvas);
         const drawH = rh * ls.hFrac;
-        const drawW = Math.max(rw * 1.42, drawH * (tinted.width / tinted.height));
+        const drawW = drawH * tinted.width / tinted.height;
         const drawX = rx + ls.bankX * rw;
         const drawY = ry + rh * ls.yFrac;
 

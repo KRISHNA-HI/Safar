@@ -17,36 +17,31 @@ export const terrain = [
   { horizon: .59, water: [.29,.71,.74], wide: true, lights: [[.31,.62], [.80,.64]] }
 ];
 
-// Follow the tracks through farmland, a station, foothills and river
-// country. Each group can vary without scattering the crossings at random.
-export function nextRoute(strips, random = Math.random) {
-  const pair = (a, b) => random() < .5 ? [a,b] : [b,a];
-  return [1, ...pair(8,4), 3,6,9, 2, ...pair(7,11), 13,14,10, 5,12]
-    .map(n => n-1).filter(i => strips[i]);
-}
+// One lap of the panorama. Page boundaries fall inside painted scenes,
+// with half of each overlap on each side of the boundary.
+export const LAP = [1,8,4,3,6,9,2,7,11,13,14,10,5,12].map(n => n-1);
+export const PAGE = 2240;
+export const HEIGHT = 896;
+export const OVERLAP = 448;
+export const GROUND = 332;
 
 export function createRoute() {
-  let deck = [], cursor = 0;
-  let initial = true;
   const tiles = [];
-  return (position, strips, complete = true) => {
+  return (position, pages, complete = true) => {
     const slot = Math.floor(position);
-    // Reserve only the first village until the progressive downloads finish.
-    // Never swap an illustration that has already reached the window.
-    if (initial && strips[0]) {
-      tiles.push({slot:cursor++,idx:0});
-      initial = false;
-    }
-    if (!complete && position < .41 && tiles.length) return tiles;
-    while (cursor < slot + 3) {
-      if (!deck.length) {
-        deck = nextRoute(strips);
-        if (deck.length > 1 && deck[0] === tiles.at(-1)?.idx) deck.shift();
-      }
-      if (!deck.length) break;
-      tiles.push({slot:cursor++, idx:deck.shift()});
-    }
     while (tiles.length && tiles[0].slot < slot - 1) tiles.shift();
+    // Keep visible artwork stable across slow loads. Look up the next page
+    // by absolute distance so one missing file cannot reorder future laps.
+    for (let n = slot; n <= slot+1; n++) {
+      if (tiles.some(t => t.slot === n)) continue;
+      let idx = LAP[n % LAP.length];
+      if (!pages[idx]) {
+        if (!complete && n > slot && position-slot < .41) break;
+        idx = LAP.find(i => pages[i]);
+        if (idx === undefined) break;
+      }
+      tiles.push({slot:n,idx});
+    }
     return tiles;
   };
 }
@@ -84,12 +79,12 @@ export function prepareBridge(src, village) {
       b.drawImage(village, 0,0,village.width*.239,village.height, 0, h*.02,bank.width,h*1.01);
       b.globalCompositeOperation = 'destination-in';
       const mask = b.createLinearGradient(0,0,bank.width,0);
-      mask.addColorStop(.84,'black');
+      mask.addColorStop(.926,'black');
       mask.addColorStop(1,'transparent');
       b.fillStyle = mask;
       b.fillRect(0,0,bank.width,h);
       // Keep the foot of each pier and the canal in front of the trees.
-      const shore = b.createLinearGradient(0, h*.84, 0, h*.946);
+      const shore = b.createLinearGradient(0, h*.87, 0, h*.924);
       shore.addColorStop(0, 'black');
       shore.addColorStop(1, 'transparent');
       b.fillStyle = shore;
