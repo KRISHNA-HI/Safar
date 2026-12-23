@@ -32,4 +32,4 @@ jobs:
           publish_dir: ./dist
           force_orphan: true
           enable_jekyll: false
-          commit_message: 'Deploy side-lower-2am'
+          commit_message: 'Deploy Side Lower 2am'
